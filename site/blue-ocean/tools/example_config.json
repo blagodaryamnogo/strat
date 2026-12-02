@@ -1,0 +1,29 @@
+{
+  "category": "Grocery_and_Gourmet_Food",
+  "prefilter": "maldon|jacobsen|falksalt|salt ?works|artisan salt",
+  "title_must": "\\bsalt\\b|sea salt|salts\\b",
+  "scope_include": "infused|flavou?red|fusion|smoked|smoke|basil|lemon|citron|lime|garlic|pinot|merlot|habanero|chili|chile|ghost pepper|rosemary|truffle|espresso|porcini|mushroom|vanilla|sriracha|chipotle|jalape|curry|ginger|matcha|balsamic|coffee|gift set|sampler|set of|5-pack",
+  "scope_exclude": "candy|caramel|licorice|seasoning|peppercorn|honey|chocolate|soda|lemonade|bulls bay|french salt collection|regular|\\+",
+  "brands": {
+    "maldon": {
+      "name": "Maldon",
+      "match": "\\bmaldon\\b",
+      "require": "smoked"
+    },
+    "jacobsen": {
+      "name": "Jacobsen Salt Co.",
+      "match": "\\bjacobsen\\b"
+    },
+    "falksalt": {
+      "name": "Falksalt",
+      "match": "falksalt"
+    },
+    "saltworks": {
+      "name": "SaltWorks",
+      "match": "salt ?works|artisan salt|^fusion|fumee|fumée|yakima|bonfire|durango|salish"
+    }
+  },
+  "per_brand": 250,
+  "min_chars": 20,
+  "out": "salt_reviews.csv"
+}

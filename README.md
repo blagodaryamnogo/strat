@@ -1,6 +1,8 @@
 # Silk Road Salts | Loyalty Intelligence
 
 > This repository also contains the **Learning-Curve Calculator** (Streamlit app for experience-curve analysis from SEC EDGAR data). See [`learning_curve/README.md`](learning_curve/README.md).
+>
+> It also contains the **Blue Ocean Attribute Extractor** (`site/blue-ocean/`): a static, reusable Strategy Canvas tool that extracts attributes from customer reviews, scores them, finds ties and gaps, and exports a PDF report. Live at `/blue-ocean/` on this repo's GitHub Pages site. See [`site/blue-ocean/README.md`](site/blue-ocean/README.md).
 
 BYU STRAT 560 — review-derived Net Promoter Score for five specialty-salt competitors on Amazon US,
 and a "Where Should Silk Road Salts Compete?" startup analysis.

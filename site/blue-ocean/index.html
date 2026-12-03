@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blue Ocean Attribute Extractor</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a strategy workbook for a graded class project, read by a professor and reused by students
+   IDEA the Strategy Canvas exhibit from Kim & Mauborgne's Blue Ocean workbook, built from customer words instead of guesses
+   PICTURE the canvas itself: value curves across extracted attributes, ties shaded red-ocean, gaps shaded blue-ocean, our target dashed
+   COLOUR deep ocean band, white surface, ink; red for ties (red ocean), sea blue for gaps (blue ocean), categorical series for brands
+   TYPE Schibsted Grotesk 800 for titles and figures, 400/500 for text
+   LAYOUT laptop: ocean band with finding + five figures, then the canvas panel full width; sections in two-column grids; phone: one column, chart labels rotate */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d131e);--panel:light-dark(#f2f5fa,#141c2a);--surface:light-dark(#ffffff,#161e2d);
+--ink:light-dark(#0c1626,#e8edf5);--muted:light-dark(#566274,#9ba7b9);--rule:light-dark(#dce3ec,#2a3548);--grid:light-dark(#e9edf3,#243044);--axis:light-dark(#b9c3d0,#465369);
+--ocean:light-dark(#0a3a86,#0a2a63);--ocean2:light-dark(#0d4aa6,#0f3577);--onocean:#ffffff;--onocean2:#cfe0ff;
+--tie:light-dark(#c8371f,#ff7a63);--tieBg:light-dark(#fdebe6,#3a1f1c);--gap:light-dark(#0a6fd1,#62b4ff);--gapBg:light-dark(#e1effd,#0f2a4d);--createBg:light-dark(#f3f0ff,#221d3d);
+--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);--s5:light-dark(#ee7fac,#e24d8b);--s6:light-dark(#008a17,#0aac23);--s7:light-dark(#6a4ce2,#9887ef);--s8:light-dark(#ec4647,#eb6263);
+--good:light-dark(#0b7a2a,#53c556);--warn:light-dark(#9a5b00,#fbb315)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.2vw,48px)}
+h2{font-size:clamp(24px,2.6vw,32px)}
+h3{font-size:18px;letter-spacing:-.01em}
+p{margin:.4em 0}
+a{color:var(--gap)}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.hero{background:var(--ocean);color:var(--onocean);padding-bottom:0}
+.hero .top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:22px}
+.brand{font-weight:700;font-size:15px;color:var(--onocean2)}
+.hero p.sub{color:var(--onocean2);max-width:70ch;margin-top:12px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:2px;margin-top:26px;background:color-mix(in srgb,var(--onocean) 18%,transparent);border-radius:10px 10px 0 0;overflow:hidden}
+.fig1{background:var(--ocean2);padding:14px 16px 16px}
+.fig1 b{display:block;font-size:clamp(26px,3vw,36px);font-weight:800;line-height:1.1}
+.fig1 span{font-size:14px;color:var(--onocean2)}
+.btn{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:9px 16px;border-radius:8px;border:1px solid var(--rule);background:var(--surface);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{border-color:var(--gap)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--gap);outline-offset:2px}
+.btn.primary{background:var(--gap);border-color:var(--gap);color:#fff}
+.btn.onocean{background:transparent;color:var(--onocean);border-color:color-mix(in srgb,var(--onocean) 45%,transparent)}
+.btn.onocean.primary{background:#fff;color:var(--ocean);border-color:#fff}
+.btn.small{min-height:36px;padding:5px 12px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+nav.sec{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px)}
+nav.sec a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px;padding:8px 12px;border-radius:6px}
+nav.sec a:hover{background:var(--panel)}
+section{border-bottom:1px solid var(--rule)}
+.head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.head p{color:var(--muted);max-width:68ch;margin:6px 0 0}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px}
+.chartwrap{background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:14px 14px 8px;position:relative}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:0 4px 8px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px}
+.legend .tgt{width:22px;height:0;border-top:3px dashed var(--ink);border-radius:0;vertical-align:4px}
+.legend .hol{background:transparent!important;border:2px solid var(--muted)}
+.fig{position:relative;min-height:440px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{font-family:"Schibsted Grotesk",system-ui,sans-serif;paint-order:stroke;stroke:var(--surface);stroke-width:3px}
+.tip{position:absolute;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:10px 12px;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.14);min-width:230px;z-index:3;display:none}
+.tip table{border-collapse:collapse;width:100%}.tip td{padding:2px 4px;white-space:nowrap}.tip td.n{text-align:right;font-variant-numeric:tabular-nums}
+.toggles{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-top:8px;color:var(--muted)}
+.toggles label{display:inline-flex;gap:6px;align-items:center;min-height:36px;cursor:pointer}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--gap)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.call{border-radius:12px;padding:18px;border:1px solid var(--rule)}
+.call.tie{background:var(--tieBg)}.call.gap{background:var(--gapBg)}
+.call h3{display:flex;gap:10px;align-items:baseline}
+.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.tag.tie{background:var(--tie);color:#fff}.tag.gap{background:var(--gap);color:#fff}.tag.low{background:var(--panel);color:var(--muted);border:1px solid var(--rule)}
+.item{padding:12px 0;border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}
+.item:first-of-type{border-top:0}
+.item .t{font-weight:700;font-size:17px}
+.item .d{font-size:15px;color:var(--muted)}
+.strip{position:relative;height:30px;margin:8px 0 2px}
+.strip .tr{position:absolute;left:0;right:0;top:14px;height:2px;background:var(--axis)}
+.strip .dot{position:absolute;top:8px;width:14px;height:14px;border-radius:50%;margin-left:-7px;border:2px solid var(--surface)}
+.strip .dot.low{background:var(--surface)!important;border-width:2px}
+.strip .bar{position:absolute;top:4px;bottom:4px;width:2px;background:var(--ink);margin-left:-1px}
+.strip small{position:absolute;top:-2px;font-size:12px;color:var(--muted);transform:translateX(-50%)}
+.errc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;background:var(--rule);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.errc>div{background:var(--surface);padding:16px;min-height:120px}
+.errc h3{font-size:16px;margin-bottom:8px}
+.chip{display:inline-block;border:1px solid var(--rule);border-radius:999px;padding:4px 11px;margin:0 6px 6px 0;font-size:14px;background:var(--panel)}
+.chip b{font-weight:700}
+.chip.k{font-size:13px;padding:2px 9px}
+.raise h3{color:var(--gap)}.create h3{color:var(--s7)}.reduce h3,.eliminate h3{color:var(--tie)}
+.acts{margin:10px 0 0;padding-left:20px}.acts li{margin:6px 0}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{border:1px solid var(--rule);border-radius:12px;padding:16px;background:var(--surface);display:flex;flex-direction:column;gap:8px}
+.card .row{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;justify-content:space-between}
+.meter{height:8px;border-radius:4px;background:var(--panel);overflow:hidden}.meter i{display:block;height:100%;background:var(--gap)}
+.muted{color:var(--muted)}.small{font-size:14px}.nowrap{white-space:nowrap}
+details{border-top:1px solid var(--rule);padding-top:6px}
+summary{cursor:pointer;font-weight:600;font-size:15px;min-height:36px;display:flex;align-items:center}
+blockquote{margin:6px 0;padding:6px 10px;border-left:3px solid var(--rule);font-size:14px}
+blockquote.pos{border-color:var(--good)}blockquote.neg{border-color:var(--tie)}
+blockquote cite{display:block;font-style:normal;font-size:12px;color:var(--muted)}
+.scroll{overflow-x:auto}
+table.t{border-collapse:collapse;width:100%;font-size:15px}
+table.t th{text-align:left;font-size:13px;font-weight:600;color:var(--muted);padding:8px;border-bottom:1px solid var(--rule);vertical-align:bottom}
+table.t td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
+table.t td.n,table.t th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cell b{font-size:16px}.cell small{display:block;color:var(--muted);font-size:12px}.cell.low{color:var(--muted)}
+.formula{font-size:17px;background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;margin:8px 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:12px}
+.tile{border:1px solid var(--rule);border-radius:12px;padding:14px;background:var(--surface)}
+.tile b{display:block;font-size:28px;font-weight:800;line-height:1.1}.tile span{font-size:14px;color:var(--muted)}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+input[type=text],input[type=number],select,textarea{font:inherit;font-size:16px;padding:9px 11px;border:1px solid var(--rule);border-radius:8px;background:var(--surface);color:var(--ink);min-height:44px;width:100%}
+textarea{min-height:110px;resize:vertical}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.form .full{grid-column:1/-1}
+.note{font-size:13px;color:var(--muted);font-weight:400}
+.bars .r{display:grid;grid-template-columns:9em minmax(0,1fr) 4em;gap:10px;align-items:center;margin:6px 0;font-size:15px}
+.bars .tr{height:14px;background:var(--panel);border-radius:4px;overflow:hidden;display:flex}
+.bars .tr i{display:block;height:100%}
+.banner{background:var(--gapBg);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;margin:0 0 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.banner.warn{background:var(--tieBg)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:15px;z-index:20;display:none;max-width:min(92vw,560px)}
+dialog{border:1px solid var(--rule);border-radius:12px;background:var(--surface);color:var(--ink);max-width:min(560px,92vw);padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.steps div{border:1px solid var(--rule);border-radius:10px;padding:10px 12px;font-size:14px;background:var(--surface)}
+.steps b{display:block;font-size:15px}
+.steps .ok{border-color:var(--good)}.steps .ok b::after{content:" ✓";color:var(--good)}
+.form.four{grid-template-columns:repeat(4,minmax(0,1fr))}.form.four .full{grid-column:span 2}
+.crow{display:grid;grid-template-columns:18px minmax(0,1.1fr) minmax(0,2.4fr) minmax(0,1.4fr) 4.5em 44px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--rule)}
+.crow textarea{min-height:44px}.crow.chead{font-size:13px;color:var(--muted);font-weight:600;border-top:0;padding-bottom:0}.crow .n{text-align:right;font-variant-numeric:tabular-nums}.warnc{color:var(--tie);font-weight:700}
+.figscroll{overflow-x:auto}
+.linkx{border:0;background:none;color:var(--muted);cursor:pointer;font-size:12px;padding:0 0 0 4px;min-height:0}.linkx:hover{color:var(--tie)}
+button.chip{font:inherit;cursor:pointer;color:inherit}
+.prose{max-width:76ch}.prose h3{margin-top:22px}
+mark{background:color-mix(in srgb,var(--s4) 40%,transparent);color:inherit;border-radius:3px}
+.rev{border-top:1px solid var(--rule);padding:10px 0;font-size:15px}
+.cap-off{font-size:13px;color:var(--muted)}
+@media(max-width:900px){.three{grid-template-columns:minmax(0,1fr)}.cards{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.form.four{grid-template-columns:repeat(2,minmax(0,1fr))}.crow{grid-template-columns:18px minmax(0,1fr) 4.5em 44px}.crow textarea,.crow input[data-f=aliases]{grid-column:2/-1}.crow.chead{display:none}}
+@media(max-width:600px){.two,.form,.form.four,.errc{grid-template-columns:minmax(0,1fr)}.form.four .full{grid-column:auto}.fig{min-height:420px;min-width:680px}.fig1:last-child:nth-child(odd){grid-column:span 2}table.t{font-size:13px}table.t th,table.t td{padding:6px 4px}.bars .r{grid-template-columns:6.5em minmax(0,1fr) 3.5em}}
+@media(prefers-reduced-motion:no-preference){.fig polyline{transition:opacity .2s}}
+</style>
+</head>
+<body>
+<header class="band hero" id="top">
+  <div class="wrap">
+    <div class="top">
+      <span class="brand">Blue Ocean Attribute Extractor</span>
+      <div class="btns">
+        <button class="btn onocean primary" id="pdfBtn" type="button">Download PDF report</button>
+        <button class="btn onocean" id="saveBtn" type="button">Save project</button>
+        <label class="btn onocean" for="openFile">Open project<input id="openFile" type="file" accept=".json,application/json" hidden></label>
+        <button class="btn onocean" id="newBtn" type="button">New project</button>
+      </div>
+    </div>
+    <h1 id="headline">Loading the analysis…</h1>
+    <p class="sub" id="subline">Reading reviews, scoring attributes and drawing the canvas.</p>
+    <div class="figs" id="figs"></div>
+  </div>
+</header>
+<nav class="sec" aria-label="Sections">
+  <a href="#canvas">Canvas</a><a href="#openings">Openings</a><a href="#strategy">Recommendation</a><a href="#attributes">Attributes</a><a href="#scores">Scores</a><a href="#validation">Validation</a><a href="#data">Data &amp; setup</a><a href="#method">Method</a>
+</nav>
+<main>
+  <section class="band" id="canvas">
+    <div class="wrap">
+      <div id="bannerSlot"></div>
+      <div class="head"><div><h2>Strategy Canvas</h2><p id="canvasNote">Each line is a brand's value curve: how customers rate it on each attribute they actually talk about. Hover a column for the numbers.</p></div></div>
+      <div class="chartwrap">
+        <div class="legend" id="legend"></div>
+        <div class="figscroll"><div class="fig" id="fig"><svg id="svg" role="img" aria-label="Strategy canvas chart"></svg></div></div>
+        <div class="tip" id="tip"></div>
+      </div>
+      <div class="toggles">
+        <label><input type="checkbox" id="tgTarget" checked> Show our target curve</label>
+        <label><input type="checkbox" id="tgErr" checked> Show 80% intervals</label>
+        <label><input type="checkbox" id="tgZoom" checked> Zoom y-axis to the data</label>
+        <label><input type="checkbox" id="tgOrder" checked> Order by importance</label>
+      </div>
+    </div>
+  </section>
+  <section class="band" id="openings"><div class="wrap">
+    <div class="head"><div><h2>Openings</h2><p>Ties are attributes where every brand scores about the same: competing there buys parity, not preference. Gaps are attributes customers care about where nobody scores well.</p></div></div>
+    <div class="two" id="openingsBody"></div>
+    <div id="watchBody"></div>
+  </div></section>
+  <section class="band" id="strategy"><div class="wrap">
+    <div class="head"><div><h2 id="recTitle">Recommendation</h2><p>Eliminate–Reduce–Raise–Create grid generated by stated rules from the canvas. You can override any call; overrides are labeled in the report.</p></div></div>
+    <div id="recBody"></div>
+    <div class="errc" id="errc" style="margin-top:18px"></div>
+    <details style="margin-top:18px"><summary>Override a call or add your own note</summary><div id="overrideBody"></div></details>
+  </div></section>
+  <section class="band" id="attributes"><div class="wrap">
+    <div class="head"><div><h2>Attributes extracted</h2><p id="attrNote">Mined from customer reviews, not assumed. Each attribute lists the customer words that define it, how often they come up, and the quotes behind every score.</p></div>
+      <div class="btns"><button class="btn small" id="mineBtn" type="button">Mine candidate terms</button><button class="btn small" id="suggestAttrBtn" type="button">Suggest attributes with Claude</button><button class="btn small" id="termsBtn" type="button">Start from top terms</button><button class="btn small" id="addAttrBtn" type="button">Add attribute</button></div></div>
+    <div id="attrBanner"></div>
+    <div class="cards" id="attrCards"></div>
+    <details style="margin-top:18px" id="candDetails"><summary id="candSummary">Candidate terms mined from the reviews</summary><div id="candBody"></div></details>
+  </div></section>
+  <section class="band" id="scores"><div class="wrap">
+    <div class="head"><div><h2>Score table</h2><p>Every number traces to counted reviews. Hollow or grey scores have fewer than the minimum opinionated reviews and are left out of the tie and gap calls.</p></div></div>
+    <div class="scroll"><table class="t" id="scoreTable"></table></div>
+    <div class="two" style="margin-top:22px">
+      <div class="panel" id="methodBox"></div>
+      <div class="panel"><h3>Settings</h3><p class="note">Defaults are explained beside each one. Change one and the whole page, the calls and the PDF update.</p><div id="settingsBody"></div></div>
+    </div>
+  </div></section>
+  <section class="band" id="validation"><div class="wrap">
+    <div class="head"><div><h2>Validation</h2><p>Is the sentiment scoring trustworthy? Two independent checks: the reviewers' own star ratings, and Claude as a second rater.</p></div></div>
+    <div class="tiles" id="valTiles"></div>
+    <div class="two" style="margin-top:18px"><div class="panel" id="raterBox"></div><div class="panel" id="lexBox"></div></div>
+  </div></section>
+  <section class="band" id="data"><div class="wrap">
+    <div class="head"><div><h2>Data &amp; setup</h2><p>Reuse the tool for any industry: set the company and 4–5 competitors, add reviews, extract attributes, read the canvas.</p></div></div>
+    <div class="steps" id="steps"></div>
+    <div class="panel"><h3>Your company</h3><div class="form four" id="setupForm" style="margin-top:10px"></div></div>
+    <div class="panel" style="margin-top:16px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h3>Competitors</h3><div class="btns"><button class="btn small" id="suggestCompBtn" type="button">Suggest with Claude</button><button class="btn small" id="addCompBtn" type="button">Add</button></div></div><div id="compBody" style="margin-top:8px"></div></div>
+    <h3 style="margin-top:26px">Reviews by brand and source</h3>
+    <div class="bars" id="balance"></div>
+    <h3 style="margin-top:26px">Collection log</h3>
+    <p class="note">Every batch records where it came from and the sampling rule used, so nobody can say the reviews were cherry-picked.</p>
+    <div class="scroll"><table class="t" id="logTable"></table></div>
+    <div class="panel" style="margin-top:20px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h3>Add reviews</h3><button class="btn small" data-act="csvTemplate" type="button">CSV template</button></div><div id="addBody"></div></div>
+    <details style="margin-top:18px"><summary>How to collect reviews for another industry</summary><div id="guideBody"></div></details>
+    <details style="margin-top:18px"><summary>Browse the reviews</summary><div id="browseBody"></div></details>
+  </div></section>
+  <section class="band" id="method"><div class="wrap prose" id="methodProse"></div></section>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="dlg"><div id="dlgBody"></div><div class="btns" style="margin-top:16px;justify-content:flex-end" id="dlgBtns"></div></dialog>
+<script src="js/vader-data.js"></script>
+<script src="js/vader.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/chart.js"></script>
+<script src="js/report.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
